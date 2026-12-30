@@ -224,7 +224,7 @@ function Panel() {
         description={p.aPlays ? tr('A lance le jeu de la tuile, ≡ ouvre sa fiche, X ses options.', 'A plays the tile’s game, ≡ opens its details, X its options.')
           : tr('A ouvre la fiche du jeu, X le lance, ≡ ouvre ses options.', 'A opens the game’s details, X plays it, ≡ opens its options.')}
         checked={p.aPlays} onChange={(v) => set({ aPlays: v })} /></PanelSectionRow>
-      <PanelSectionRow><ToggleField label={tr('Pages des plugins dans les applications', 'Plugin pages among the apps')} description={tr('Catalogue, Consoles, Jeu à deux, Vidéos et directs…', 'Catalog, Consoles, Play together, Videos & live…')}
+      <PanelSectionRow><ToggleField label={tr('Pages des plugins dans les applications', 'Plugin pages among the apps')} description={tr('Catalogue, Consoles, Jeu à plusieurs, Vidéos et directs…', 'Catalog, Consoles, Play together, Videos & live…')}
         checked={p.plugins} onChange={(v) => set({ plugins: v })} /></PanelSectionRow>
       {p.plugins && <PanelSectionRow><DropdownItem label={tr('Ajouter une application', 'Add an app')}
         description={tr('Une page déclarée par un plugin installé.', 'A page declared by an installed plugin.')}

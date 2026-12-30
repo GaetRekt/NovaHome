@@ -1,6 +1,6 @@
 {
   "name": "novahome",
-  "version": "0.56.1",
+  "version": "0.56.2",
   "description": "Un accueil de console pour le mode Jeu de Steam (Decky) · A console home screen for Steam's Game Mode (Decky)",
   "type": "module",
   "scripts": {

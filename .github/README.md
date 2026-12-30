@@ -261,7 +261,7 @@ It makes use of what is installed, without depending on it:
 | [GameDeck](https://github.com/GaetRekt/GameDeck) | The Catalog shortcut, its games and offers in Discover, the progress of its downloads and installs, its games’ achievements |
 | [ROMDeck](https://github.com/GaetRekt/ROMDeck) | The Consoles shortcut, its offers in Discover, the console’s name and the cover of its games |
 | SkullKey | The games of your other stores in Discover |
-| [SplitDeck](https://github.com/GaetRekt/SplitDeck) | The “Play together” shortcut; the Power sheet warns of a session for two under way |
+| [SplitDeck](https://github.com/GaetRekt/SplitDeck) | The “Play together” shortcut; the Power sheet warns of a session shared by several players |
 | [DeckLink](https://github.com/GaetRekt/DeckLink) | Its contacts and invitations on the Friends page; an invitation to play waiting on the home (a “Rooms” pill, A opens it) |
 | TabMaster | The Library shortcut opens the playable games tab |
 | HLTB for Deck | Time to beat, read from its cache |

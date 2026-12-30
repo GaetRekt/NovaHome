@@ -1559,7 +1559,7 @@ function AppTile({ d, start, sz, fref, level }: { d: Dock; start?: boolean; sz: 
       style={{ ...look.tile, borderColor: cxMix(cx.text, 16), background: TILE }}>
       <span aria-hidden="true" className="nh-ic" style={{ display: 'grid', placeItems: 'center', color: 'var(--ac)', flexShrink: 0 }}>{d.icon}</span>
       <span style={look.words}>
-        <span style={{ ...(d.sub || d.one ? look.label : look.alone), fontSize: level >= DOCK_LEVELS - 1 ? 16 : fontOf(sz.app * 0.23, 1) }}>{d.label}</span>
+        <span style={{ ...(d.sub ? look.label : d.one ? look.one : look.alone), fontSize: level >= DOCK_LEVELS - 2 ? 16 : fontOf(sz.app * 0.23, 1) }}>{d.label}</span>
         {/* the product, under the place, smaller and paler (the row's color, an opacity, never a fixed gray) */}
         {d.sub && <span style={{ ...look.sub, fontSize: fontOf(16, 1) }}>{d.sub}</span>}
       </span>

@@ -4,7 +4,7 @@ systemd-logind while it works (`systemd-inhibit --what=sleep:idle --mode=block -
 
   - DeckLink: « A friend's network game goes through DeckLink » while a friend's online game goes through this console
     (a tunnel open), « Downloading a DeckLink update » while it updates itself;
-  - SplitDeck: « Session à deux en cours » while a game for two runs;
+  - SplitDeck: « Session à plusieurs en cours » (« Session à deux en cours » before) while a game of two to four players runs;
   - ROMDeck: « Transfert de données en cours » while it downloads or copies;
   - GameDeck: « Téléchargement, installation ou déplacement de jeu en cours » (its transfers, also read from its feed).
 

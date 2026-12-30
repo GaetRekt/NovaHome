@@ -4,6 +4,12 @@
 
 Published versions and their archives are on the repository’s **Releases** page. Older versions are grouped by series.
 
+## 0.56.2
+
+- **Play together**: in French, its name is now “Jeu à plusieurs” instead of “Jeu à deux”, because SplitDeck brings together two to four players on a split screen. Before turning off or pausing, the Power sheet warns for every player.
+- **The home’s shortcuts**: with nine of them, the last one stays whole. Long names go on two lines instead of pushing it off the screen.
+- **SplitDeck’s shortcut**: the home knows it under its new name as under the former ones. It does not mix with your games.
+
 ## 0.56.1
 
 - **A direction held along a row of Discover**: the row follows the selected game. Before, it stayed where it was until you let go of the D-pad, and the selected game left the screen with its frame. The same goes from one row to the next with ▼ or ▲ held.

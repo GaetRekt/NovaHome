@@ -67,7 +67,7 @@ export type Job = { title: string; status: string; pct?: number };
 export type Busy = { gaming: boolean; online?: boolean; call?: boolean; media?: boolean; update?: boolean; steam?: { pct?: number } | null; jobs?: Job[]; held?: Held[] };
 /** What the console's other plugins hold, read from logind's locks by NovaHome's backend
  *  (py_modules/novahome/locks.py, read only): a friend's online game going through this console (DeckLink, « Salons »), a
- *  game for two (SplitDeck, « Jeu à deux »), a transfer of « Consoles » (ROMDeck) or of GameDeck. Steam sees none of them:
+ *  game shared on this console (SplitDeck, « Jeu à plusieurs »), a transfer of « Consoles » (ROMDeck) or of GameDeck. Steam sees none of them:
  *  before, an online game outside Steam was cut by a restart without a word. */
 export type Held = 'online' | 'together' | 'retro' | 'gamedeck';
 const HELD: readonly Held[] = ['online', 'together', 'retro', 'gamedeck'];
@@ -95,7 +95,7 @@ export function impact(id: Choice, b: Busy, french: boolean): string[] {
     const held = b.held || [];
     // a game outside Steam is still the game running: frozen by the rest, its online players wait, then drop
     if (b.gaming && (b.online || held.includes('online'))) out.push(t('Partie en ligne : le jeu est mis en pause, les autres joueurs risquent d’être déconnectés.', 'Online game: the game is paused, the other players may be disconnected.'));
-    if (b.gaming && held.includes('together')) out.push(t('Jeu à deux en cours : la partie est mise en pause pour les deux joueurs.', 'Play together session: the game is paused for both players.'));
+    if (b.gaming && held.includes('together')) out.push(t('Jeu à plusieurs en cours : la partie est mise en pause pour tous les joueurs.', 'Play together session: the game is paused for every player.'));
     if (b.call) out.push(t('Appel en cours : le son de la console est coupé pendant le Repos.', 'Call in progress: the console’s sound is off during the rest.'));
     return out;
   }
@@ -104,7 +104,7 @@ export function impact(id: Choice, b: Busy, french: boolean): string[] {
   if (b.update) out.push(t('Mise à jour du système en cours : mieux vaut attendre qu’elle finisse.', 'A system update is running: better wait for it to finish.'));
   const held = b.held || [];
   if ((b.gaming && b.online) || held.includes('online')) out.push(t('Partie en ligne : les autres joueurs seront déconnectés.', 'Online game: the other players will be disconnected.'));
-  if (held.includes('together')) out.push(t('Jeu à deux en cours : la partie sera fermée pour les deux joueurs.', 'Play together session: the game will close for both players.'));
+  if (held.includes('together')) out.push(t('Jeu à plusieurs en cours : la partie sera fermée pour tous les joueurs.', 'Play together session: the game will close for every player.'));
   if (b.gaming) out.push(t('Le jeu en cours sera fermé : ce qui n’est pas sauvegardé sera perdu.', 'The game running will be closed: anything unsaved will be lost.'));
   if (b.call) out.push(t('L’appel en cours sera coupé.', 'The call in progress will be cut.'));
   const jobs = (b.jobs || []).filter((j) => STEP[j.status] && j.title).slice(0, 3);

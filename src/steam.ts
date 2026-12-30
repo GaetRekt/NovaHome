@@ -40,8 +40,8 @@ export function overview(id: number): App | undefined {
 export function library(): App[] { return visible('type-games'); }
 
 // SplitDeck prepares a session in its own page before Steam launches this generated shortcut: « SplitDeck » once, then named as its
-// page, in French or in English.
-const SPLITDECK_NAMES = ['SplitDeck', 'Jeu à deux', 'Two-player game'];
+// page, in French or in English. Every name it ever had stays here: a console may keep an older SplitDeck.
+const SPLITDECK_NAMES = ['SplitDeck', 'Jeu à plusieurs', 'Play together', 'Jeu à deux', 'Two-player game'];
 export function splitDeckShortcut(): number | undefined {
   try {
     const id = Number(window.localStorage.getItem('splitdeck.shortcut'));

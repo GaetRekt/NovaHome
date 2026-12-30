@@ -93,7 +93,7 @@ Les versions suivantes s’installent depuis NovaHome lui-même (voir [Mises à 
 - **Jeux hors Steam** : « Joué il y a… » compte depuis la fin de la partie, et le temps de jeu comprend les parties jouées pendant que leur lanceur a arrêté Steam (jeux PS5 de *KytyPS5-Native*), lues dans le journal de la console.
 - **Temps pour finir** : « 6 h jouées, environ 12 h pour finir » sous le jeu, quand *HLTB for Deck* garde sur la console la durée donnée par HowLongToBeat ; aucun serveur n’est contacté.
 - **Une page plus bas** : au repos, l’accueil ne montre que le jeu choisi et vos derniers jeux ; un mot et une flèche disent ce qu’il y a dessous. ▼ fait glisser la page : le jeu de Découvrir en focus, avec son prix et ce que fait X, sa rangée entière, les nouveautés, puis les raccourcis. ▲, B ou LB ramènent au jeu quitté. La rangée est « Découvrir » (par défaut), une collection Steam (Favoris ou une collection à vous) ou aucune ; elle peut aussi rester sous les jeux (« Affichage de la rangée : Toujours visible »).
-- **Raccourcis nommés** : Bibliothèque, Découvrir, Magasin Steam, et les endroits apportés par les autres plugins installés (catalogue, consoles, jeu à deux, vidéos, captures…). Une page de plugin ou de Steam peut s’y ajouter : menu d’accès rapide › Accueil › **Ajouter une application**.
+- **Raccourcis nommés** : Bibliothèque, Découvrir, Magasin Steam, et les endroits apportés par les autres plugins installés (catalogue, consoles, jeu à plusieurs, vidéos, captures…). Une page de plugin ou de Steam peut s’y ajouter : menu d’accès rapide › Accueil › **Ajouter une application**.
 - **En haut à droite** : Rechercher, Amis (avec le nombre d’amis en jeu, réglable), Téléchargements (un anneau montre la progression), Réglages, Accès rapide, Changer de profil (seulement si plusieurs comptes sont mémorisés) et Alimentation.
 - **Jeux hors de Steam** : un raccourci indique d’où il vient (« Epic · Heroic », « GOG · Heroic », « Lutris »…). Un raccourci dont le programme n’existe plus quitte l’accueil, sans être retiré de Steam ; un jeu sur un disque simplement débranché garde sa tuile.
 - **Jeux de console** : un jeu ajouté par un gestionnaire de ROM affiche sa console. Sans image dans Steam, NovaHome cherche sa jaquette, puis un écran-titre ; à défaut, une carte sobre porte le nom de la console et le titre.
@@ -259,7 +259,7 @@ Il s’enrichit de ce qui est installé, sans en dépendre :
 | [GameDeck](https://github.com/GaetRekt/GameDeck) | Le raccourci Catalogue, ses jeux et ses offres dans Découvrir, l’avancement de ses téléchargements et de ses installations, les succès de ses jeux |
 | [ROMDeck](https://github.com/GaetRekt/ROMDeck) | Le raccourci Consoles, ses offres dans Découvrir, le nom de la console et la jaquette de ses jeux |
 | SkullKey | Les jeux de vos autres boutiques dans Découvrir |
-| [SplitDeck](https://github.com/GaetRekt/SplitDeck) | Le raccourci « Jeu à deux » ; la feuille Alimentation prévient d’une session à deux en cours |
+| [SplitDeck](https://github.com/GaetRekt/SplitDeck) | Le raccourci « Jeu à plusieurs » ; la feuille Alimentation prévient d’une session à plusieurs en cours |
 | [DeckLink](https://github.com/GaetRekt/DeckLink) | Ses contacts et ses invitations sur la page Amis ; une invitation à jouer en attente sur l’accueil (pastille « Salons », A pour l’ouvrir) |
 | TabMaster | Le raccourci Bibliothèque ouvre l’onglet des jeux jouables |
 | HLTB for Deck | Le temps pour finir, lu dans son cache |

@@ -4,6 +4,12 @@
 
 Les versions publiées et leurs archives se trouvent dans la page **Releases** du dépôt. Les versions plus anciennes sont regroupées par série.
 
+## 0.56.2
+
+- **Jeu à plusieurs** : c’est le nouveau nom de « Jeu à deux », car SplitDeck réunit de deux à quatre joueurs sur un écran partagé. Avant d’éteindre ou de mettre en pause, la feuille Alimentation prévient pour tous les joueurs.
+- **Raccourcis de l’accueil** : quand il y en a neuf, le dernier reste entier. Les noms longs passent sur deux lignes plutôt que de le pousser hors de l’écran.
+- **Raccourci de SplitDeck** : l’accueil le reconnaît sous son nouveau nom comme sous les anciens. Il ne se mélange pas à vos jeux.
+
 ## 0.56.1
 
 - **Une direction tenue dans une rangée de Découvrir** : la rangée suit le jeu choisi. Avant, elle restait sur place jusqu’à ce que vous lâchiez la croix, et le jeu choisi sortait de l’écran, son cadre avec lui. Il en va de même d’une rangée à l’autre, ▼ ou ▲ tenu.

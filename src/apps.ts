@@ -20,7 +20,7 @@ export type Dock = { key: string; label: string; about?: string; sub?: string; o
 const PAGES: { route: string; label: string; about?: string; sub: string; plugin: string; icon?: IconType }[] = [
   { route: '/gamedeck-store', label: tr('Catalogue', 'Catalog'), sub: '', plugin: 'GameDeck', about: tr('jeux PC à installer', 'PC games to install'), icon: FaStore },
   { route: '/romdeck', label: tr('Consoles', 'Consoles'), sub: '', plugin: 'ROMDeck', about: tr('jeux de consoles, anciennes et récentes', 'console games, old and recent'), icon: FaGamepad },
-  { route: '/splitdeck', label: tr('Jeu à deux', 'Play together'), sub: '', plugin: 'SplitDeck', about: tr('deux joueurs, un écran partagé', 'two players, one split screen'), icon: FaColumns },
+  { route: '/splitdeck', label: tr('Jeu à plusieurs', 'Play together'), sub: '', plugin: 'SplitDeck', about: tr('de deux à quatre joueurs, un écran partagé', 'two to four players, one split screen'), icon: FaColumns },
   { route: '/kytyps5-native', label: tr('Jeux natifs', 'Native games'), sub: '', plugin: 'KytyPS5-Native', icon: FaMicrochip },
   { route: '/mediadeck', label: tr('Vidéos et directs', 'Videos & live'), sub: '', plugin: 'MediaDeck', about: tr('YouTube, Twitch, Kick et Jellyfin', 'YouTube, Twitch, Kick and Jellyfin') },
 ];

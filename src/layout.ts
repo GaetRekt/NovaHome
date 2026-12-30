@@ -262,8 +262,8 @@ export function posterAt(L: ReturnType<typeof layout>, h: number, zone: Zone, ai
 /** How much tighter the dock is drawn, from 0 (as wide as it likes) to DOCK_LEVELS - 1, when its tiles do not all
  *  fit the screen's width (8 or 9 tiles on the console's 1500 × 844: « Captures Steam » was cut at the right edge). The home
  *  draws level 0, then the next while the dock is wider than the screen (home.tsx); past the last, it scrolls. */
-export const DOCK_LEVELS = 6;
-const DOCK_STEPS = [
+export const DOCK_LEVELS = 7;
+const DOCK_STEPS: { pad: number; gap: number; dock: number; floor: boolean; wrap: boolean; both?: boolean }[] = [
   { pad: 12, gap: 10, dock: Infinity, floor: true, wrap: false },
   // no floor of 150 px: a short word (« Découvrir ») no longer keeps the room of a long one; a little less air
   { pad: 10, gap: 8, dock: 12, floor: false, wrap: false },
@@ -273,6 +273,8 @@ const DOCK_STEPS = [
   { pad: 7, gap: 6, dock: 6, floor: false, wrap: true },
   // a small screen at the largest text: the labels at 16 px rather than a place cut at the edge (home.tsx AppTile)
   { pad: 7, gap: 6, dock: 6, floor: false, wrap: true },
+  // nine tiles: a plugin's place too on two lines (« Jeu à / plusieurs », « Vidéos / et directs »), rather than the last one past the edge
+  { pad: 7, gap: 6, dock: 6, floor: false, wrap: true, both: true },
 ];
 /** The gap between the dock's tiles at `level` (the screen's own, `gap`, at level 0). */
 export const dockGap = (level: number, gap: number) => Math.min(gap, DOCK_STEPS[Math.max(0, Math.min(DOCK_LEVELS - 1, level))].dock);
@@ -280,15 +282,18 @@ export function dockTile(t: number, icon: number, height: number, radius: number
   const step = DOCK_STEPS[Math.max(0, Math.min(DOCK_LEVELS - 1, Math.floor(level) || 0))];
   const scale = textScaleOf(t), pad = step.pad, gap = step.gap, border = 1;
   const floor = !step.floor ? 0 : scale > 1 ? Math.round(200 * scale) : 150;
+  const line = { lineHeight: 1.18, fontWeight: 650, whiteSpace: 'nowrap' } as Record<string, string | number>;
+  // on two lines when the dock is short of room, never a word cut
+  const lines = { lineHeight: 1.18, fontWeight: 650, whiteSpace: 'normal', overflowWrap: 'normal', textWrap: 'balance' } as Record<string, string | number>;
   return {
     floor,
     tile: { height, flex: '1 1 0', minWidth: 'min-content', maxWidth: Math.round(260 * scale), display: 'flex', alignItems: 'center',
       gap, paddingInline: pad, boxSizing: 'border-box', borderRadius: radius, borderWidth: border, borderStyle: 'solid' } as Record<string, string | number>,
     words: { minWidth: Math.max(0, floor - 2 * pad - 2 * border - icon - gap), display: 'flex', flexDirection: 'column' } as Record<string, string | number>,
-    label: { lineHeight: 1.18, fontWeight: 650, whiteSpace: 'nowrap' } as Record<string, string | number>,
-    // a label alone (no product under it): on two lines when the dock is short of room, never a word cut
-    alone: (step.wrap ? { lineHeight: 1.18, fontWeight: 650, whiteSpace: 'normal', overflowWrap: 'normal', textWrap: 'balance' }
-      : { lineHeight: 1.18, fontWeight: 650, whiteSpace: 'nowrap' }) as Record<string, string | number>,
+    label: line,
+    // a place of Steam or of the home alone (no product under it), then a plugin's (with a larger text, three lines would leave the
+    // tile: the dock scrolls, as before)
+    alone: step.wrap ? lines : line, one: step.both && scale <= 1 ? lines : line,
     sub: { lineHeight: 1.2, opacity: 0.62, whiteSpace: 'nowrap' } as Record<string, string | number>,
   };
 }
