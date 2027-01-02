@@ -19,7 +19,7 @@ import { FONT, PAGE, RAIL, SCENE, sceneLines } from './shared/storeLayout';
 import { FitText, LANG } from './fitText';
 import { knownDrawn } from './drawnTile';
 import { type Scene, fills, isSnap, keepSize, logoBox, logoFits, pickScene, sizeOf, wholeBox } from './widePicture';
-import { probe, probeArt } from './pictureProbe';
+import { loadedPicture, probe, probeArt } from './pictureProbe';
 import { GLARE_VEIL, LOGO_HALO, LOGO_LIGHT, type RGB, dazzles, groundOf, knownTone, logoDim, logoFaint, logoReads, logoTurned, rgbOf, toneOf } from './pictureTone';
 import type { StageLines } from './storeDetails';
 import { type Deal, type Face, DEAL_STEPS, dealAt } from './storeOffers';
@@ -267,14 +267,29 @@ export function Ground({ url }: { url: string }) {
     <span style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: SCENE.foot, background: `linear-gradient(0deg, ${cx.ink}, ${cxMix(cx.ink, 0)})` }} />
   </>;
 }
+/** A picture of a scene. `now`: the element it was loaded in, whole in the very frame that shows it; else, and when that one is not there, an
+ *  <img> of its own. */
+function StagePicture({ url, kind, now, style }: { url: string; kind: string; now?: boolean; style: CSSProperties }) {
+  const at = useRef<HTMLSpanElement>(null), held = useRef(now ? loadedPicture(url) : null).current;
+  const { objectFit, objectPosition, imageRendering, ...box } = style;
+  useLayoutEffect(() => {
+    if (!held || !at.current) return undefined;
+    held.alt = ''; held.draggable = false; held.setAttribute('data-nd-stage-art', kind);
+    Object.assign(held.style, { display: 'block', width: '100%', height: '100%', objectFit: objectFit || 'fill', objectPosition: objectPosition || '50% 50%', imageRendering: imageRendering || 'auto' });
+    at.current.appendChild(held);
+    return () => { held.remove(); };
+  }, []);
+  return held ? <span ref={at} style={{ display: 'block', overflow: 'hidden', ...box }} />
+    : <img data-nd-stage-art={kind} src={url} alt="" draggable={false} decoding={now ? 'sync' : undefined} style={style} />;
+}
 /** One layer of a scene's picture: a wide one fills it, to the screen's edge; a capture, an old console's screen or a cover stands
  *  whole at the column's right edge, as tall as the scene but for a little air, on its own ground. `room`: the widest it may be. */
 export function Art({ scene, height, room = 640, now }: { scene: Scene | null; height: number; room?: number; /** drawn in the frame that shows it (its picture is known) */ now?: boolean }) {
   if (!scene || scene.kind === 'ink') return null;
-  if (scene.kind === 'hero' || scene.kind === 'wide') return <><img data-nd-stage-art={scene.kind} src={scene.url} alt="" draggable={false} decoding={now ? 'sync' : undefined} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '60% 35%' }} /><GlareVeil url={scene.url} /></>;
+  if (scene.kind === 'hero' || scene.kind === 'wide') return <><StagePicture key={scene.url} url={scene.url} kind={scene.kind} now={now} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '60% 35%' }} /><GlareVeil url={scene.url} /></>;
   const old = scene.kind === 'shot' && isSnap(scene.url), box = wholeBox(scene, height, room);
   // an old console's pixels kept square when it grows
-  return <><Ground url={scene.url} /><img data-nd-stage-art={old ? 'snap' : scene.kind} src={scene.url} alt="" draggable={false} style={{ position: 'absolute', right: PAGE, top: Math.round((height - box.height) / 2), ...box, display: 'block',
+  return <><Ground url={scene.url} /><StagePicture key={scene.url} url={scene.url} kind={old ? 'snap' : scene.kind} now={now} style={{ position: 'absolute', right: PAGE, top: Math.round((height - box.height) / 2), ...box, display: 'block',
     objectFit: 'fill', borderRadius: 12, ...(old ? { imageRendering: 'pixelated' as const } : {}) }} /></>;
 }
 /** The two gradients over a picture that fills: its left edge, its foot. */

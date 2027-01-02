@@ -11,7 +11,7 @@ import { french, tr } from './i18n';
 import * as power from './power';
 import { refresh as gameNow } from './game';
 import { useScale } from './friendsPage';
-import { CX_CSS, confirmDestructive, cx } from './ui/console';
+import { CX_CSS, confirmDestructive, cx, useCxGround } from './ui/console';
 import { usePlaceLook } from './consoleLook';
 import { PLACE } from './accent';
 import { dialogLook } from './dialogLook';
@@ -48,6 +48,7 @@ function Sheet({ closeModal, start, failure }: { closeModal?: () => void; start?
   const root = useRef<HTMLDivElement>(null);
   const k = useScale(root);
   const accent = usePlaceLook(PLACE.home);   // the look of the home's place (accent.ts): the fill of a focused choice
+  const ground = useCxGround(root, accent);   // on a light theme's dialog, the ink
   const [gaming] = useState(() => gameNow());
   const [can] = useState(() => power.can());
   const [freeze, setFreeze] = useState(false);
@@ -92,7 +93,7 @@ function Sheet({ closeModal, start, failure }: { closeModal?: () => void; start?
     // `close` (closeModal from showModal) closes the sheet
     <ModalRoot onCancel={back}>
       <style>{CSS}</style>
-      <div ref={root} style={{ display: 'flex', flexDirection: 'column', gap: Math.round(16 * k), minWidth: 'min(560px, 80vw)', ...accent }}>
+      <div ref={root} style={{ display: 'flex', flexDirection: 'column', gap: Math.round(16 * k), minWidth: 'min(560px, 80vw)', ...accent, ...ground }}>
         <div style={{ color: cx.text, fontSize: fontOf(26, k, 20), fontWeight: 600 }}>{tr('Alimentation', 'Power')}</div>
         <Focusable flow-children="column" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {list.map((r, n) => r.blocked

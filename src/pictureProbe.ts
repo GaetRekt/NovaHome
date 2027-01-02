@@ -28,6 +28,14 @@ export function probe(url: string, doc: Document | null = typeof document !== 'u
   });
 }
 
+/** The very element a picture was loaded in, ready to be put in the page; null when it is not loaded, or stands somewhere already. An <img>
+ *  made anew has not the picture at once: reading its bytes for its colours (wordmark.ts decodedSmall, pictureTone.ts) takes its place in
+ *  the browser's memory, and it is loaded again — some frames without it on a busy machine. */
+export function loadedPicture(url: string): HTMLImageElement | null {
+  const img = images.get(url);
+  return img?.complete && img.naturalWidth > 0 && !img.parentNode ? img : null;
+}
+
 /** The 16 × 16 sample of a loaded picture. */
 async function sample(img: HTMLImageElement): Promise<ArrayLike<number> | null> {
   const n = GRID, small = await decodedSmall(img, n / Math.max(1, img.naturalWidth, img.naturalHeight));

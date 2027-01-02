@@ -46,6 +46,7 @@ import { CallBubble } from './bubbleView';
 import { startCallSheet } from './callSheet';
 import { guard as makeGuard } from './guard';
 import { HomeGuard } from './homeGuard';
+import { keepLast } from './homePatch';
 import { novaToast, playUiWith } from './toast';
 import * as backNav from './back';
 import { LOOK_ID, readLook, takeOverOldChoices } from './consoleLook';
@@ -69,14 +70,17 @@ let patch: Patch | undefined;
 
 // An error while the home draws gives the route back to Steam for this session (guard.ts), with one short
 // notification; the choice saved is left as it is, so the next start of the plugin tries NovaHome again.
-const release = () => { if (patch) { routerHook.removePatch(HOME, patch); patch = undefined; } };
+let stopLast: (() => void) | undefined;   // homePatch.ts: ours stays the last patch of Steam's home
+const release = () => { stopLast?.(); stopLast = undefined; if (patch) { routerHook.removePatch(HOME, patch); patch = undefined; } };
 const homeGuard = makeGuard(release, (s) => { novaToast({ title: s.title, body: s.body, level: 'error' }); }, french,
   (line) => { try { console.error('[NovaHome] home error:', line); } catch { /* no console */ } });
 
 function apply(on: boolean) {
   if (on && !patch) {
     homeGuard.reset();
-    patch = routerHook.addPatch(HOME, (props: any) => ({ ...props, children: <HomeGuard guard={homeGuard}><NovaHome /></HomeGuard>, component: undefined, render: undefined }));
+    const ours: Patch = (props: any) => ({ ...props, children: <HomeGuard guard={homeGuard}><NovaHome /></HomeGuard>, component: undefined, render: undefined });
+    patch = routerHook.addPatch(HOME, ours);
+    stopLast = keepLast((window as any).DeckyPluginLoader?.routerHook?.routerState, HOME, () => patch, () => { routerHook.removePatch(HOME, ours); patch = routerHook.addPatch(HOME, ours); });
   } else if (!on && patch) release();
 }
 
@@ -99,12 +103,14 @@ function State({ on }: { on: boolean }) {
 /** A row whose switch or list has the focus is marked by
  *  Steam with `gpfocuswithin` only (its grey ground), which neither the charter's panel (CxQamPanel: `.gpfocus` rows) nor
  *  the theme (its `.gpfocus` rows) reach — the console's mint edge on it, with and without the theme. NovaHome's panel only. */
-function qamWithinCss(field: string, rail = ''): string {
+function qamWithinCss(field: string, rail = '', words: string[] = []): string {
   // A switch that is on wears the accent on its rail without the theme too (Steam's
   // blue otherwise), inside the panel's box only — as the console's theme does for every switch
   const lit = /^[\w-]+$/.test(rail) ? `.cx-qam .${rail}::before{background:${cx.accent} !important;}` : '';
   if (!/^[\w-]+$/.test(field)) return lit;
-  return `.cx-qam .${field}.gpfocuswithin{box-shadow:inset 0 0 0 2px ${cx.accent} !important;background:${cx.surfaceFocus} !important;}` + lit;
+  return `.cx-qam .${field}.gpfocuswithin{box-shadow:inset 0 0 0 2px ${cx.accent} !important;background:${cx.surfaceFocus} !important;}`
+    // its words in our colour too: a theme that writes them for a focus ground of its own would leave them dark on ours
+    + words.filter((c) => /^[\w-]+$/.test(c)).map((c) => `.cx-qam .${field}.gpfocuswithin .${c}{color:${cx.text} !important;}`).join('') + lit;
 }
 function Panel() {
   const [p, setP] = useState<Prefs>(prefs());
@@ -120,7 +126,8 @@ function Panel() {
     ...(p.collection && p.collection !== 'discover' && !shelves.some((c) => c.id === p.collection) ? [{ data: p.collection, label: tr('Collection introuvable', 'Collection not found') }] : [])];
   return (<>
     <style>{qamWithinCss(typeof (gamepadDialogClasses as any)?.Field === 'string' ? (gamepadDialogClasses as any).Field : '',
-      typeof (gamepadDialogClasses as any)?.ToggleRail === 'string' ? (gamepadDialogClasses as any).ToggleRail : '')}</style>
+      typeof (gamepadDialogClasses as any)?.ToggleRail === 'string' ? (gamepadDialogClasses as any).ToggleRail : '',
+      ['FieldLabel', 'FieldDescription'].map((k) => String((gamepadDialogClasses as any)?.[k] || '')))}</style>
     <DiscordCard />
     {/* Five groups, each under its own title: what the home is, its games, Découvrir, what it says around the game, the buttons */}
     <PanelSection title={tr('Général', 'General')}>
@@ -329,6 +336,6 @@ export default definePlugin(() => {
     // The console's focus (mint on ink) and sentence-case titles in the panel without a theme (ui/console.tsx)
     content: <CxQamPanel><Panel /></CxQamPanel>,
     icon: <FaHome />,
-    onDismount() { clearTimeout(takeOver); leaveLook(); if (patch) { routerHook.removePatch(HOME, patch); patch = undefined; } routerHook.removeRoute(FRIENDS); routerHook.removeRoute(CHAT); routerHook.removeRoute(discord.ROUTE); discord.close(); stopSteamcord(); stopDiscord(); routerHook.removeRoute(SETTINGS); routerHook.removeRoute(DISCOVER); stopMenu(); stopStores(); unwatchClockSetting(); stopUpdates(); stopSession(); stopTrialPlays(); stopPlayTimes(); stopReady(); stopGame(); stopTransfers(); matrix.shutdown(); routerHook.removeGlobalComponent('NovaHomeCall'); routerHook.removeGlobalComponent('NovaHomeBubble'); stopBubble(); stopCallSheet(); stopBack(); },
+    onDismount() { clearTimeout(takeOver); leaveLook(); release(); routerHook.removeRoute(FRIENDS); routerHook.removeRoute(CHAT); routerHook.removeRoute(discord.ROUTE); discord.close(); stopSteamcord(); stopDiscord(); routerHook.removeRoute(SETTINGS); routerHook.removeRoute(DISCOVER); stopMenu(); stopStores(); unwatchClockSetting(); stopUpdates(); stopSession(); stopTrialPlays(); stopPlayTimes(); stopReady(); stopGame(); stopTransfers(); matrix.shutdown(); routerHook.removeGlobalComponent('NovaHomeCall'); routerHook.removeGlobalComponent('NovaHomeBubble'); stopBubble(); stopCallSheet(); stopBack(); },
   };
 });

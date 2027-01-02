@@ -246,7 +246,7 @@ Colors are options. By default, the **Waypoints** palette gives each place its o
 
 ## With or without other plugins
 
-NovaHome works on its own, without a theme or another plugin: its colors come from the palette chosen in Appearance (Waypoints when nothing is chosen), set on its own pages, the same with or without a theme. It only takes Steam’s home route, hands it back as soon as it is turned off, removed or hits an error, and its styles only target its own elements.
+NovaHome works on its own, without a theme or another plugin: its colors come from the palette chosen in Appearance (Waypoints when nothing is chosen), set on its own pages, the same with or without a theme. It only takes Steam’s home route, hands it back as soon as it is turned off, removed or hits an error, and its styles only target its own elements. Tried with CSS Loader under Obsidian, Material You (light), Fonts (OpenDyslexic) and CapyMenu (Quick Access).
 
 <p align="center">
   <img src="../media/home-plain.jpg" width="760" alt="The home without the BC250 Nova theme: the same design, the bottom legend is Steam’s own">

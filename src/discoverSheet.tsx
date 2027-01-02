@@ -143,7 +143,7 @@ function WayCell({ way, m, main, onOffer, onFocus }: { way: Way; m: Measure; mai
     {face.tag ? <span style={{ textAlign: 'right' }}><Tag>{face.tag}</Tag></span> : null}
     <Fit text={verb} m={m} />
     <span data-nd-figure="" style={{ fontSize: big(m), fontWeight: 500, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{verb === face.figure ? '' : face.figure}</span>
-    <span data-nd-dim="" style={{ ...dim, gridColumn: face.was ? undefined : '1 / 3' }}>{face.until || face.detail || ''}</span>
+    <span data-nd-dim="" style={{ ...dim, gridColumn: face.was ? undefined : '1 / 3' }}>{(m.big && face.was && face.brief?.until) || face.until || face.detail || ''}</span>
     {face.was ? <span data-nd-dim="" style={{ ...dim, textAlign: 'right', textDecoration: 'line-through', fontVariantNumeric: 'tabular-nums' }}>{face.was}</span> : null}
   </Focusable>;
 }

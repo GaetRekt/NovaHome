@@ -4,6 +4,14 @@
 
 Les versions publiées et leurs archives se trouvent dans la page **Releases** du dépôt. Les versions plus anciennes sont regroupées par série.
 
+## 0.56.3
+
+- **SteamGridDB** : l’accueil de la console s’affiche aussi quand SteamGridDB change les jaquettes de l’accueil de Steam (jaquettes carrées ou première image au même format). Avant, il pouvait être remplacé par une page d’erreur. Ces réglages comptent de nouveau dès que l’accueil de la console est désactivé.
+- **Thèmes clairs** : avec un thème CSS Loader au fond clair, l’alimentation, les nouveautés, le changement de profil et les questions de confirmation restent lisibles. Leurs couleurs s’assombrissent selon le fond du thème ; avec un fond sombre, rien ne change.
+- **Fiche d’un jeu** : son image est là dès l’ouverture, même quand la console est occupée. Elle pouvait manquer un instant.
+- **Menu d’accès rapide** : la ligne sous le focus reste lisible avec un thème qui change les couleurs du menu.
+- **Promotions** : en texte agrandi, la date de fin s’écrit en abrégé (« jusqu’au 12 janv. ») plutôt que coupée.
+
 ## 0.56.2
 
 - **Jeu à plusieurs** : c’est le nouveau nom de « Jeu à deux », car SplitDeck réunit de deux à quatre joueurs sur un écran partagé. Avant d’éteindre ou de mettre en pause, la feuille Alimentation prévient pour tous les joueurs.

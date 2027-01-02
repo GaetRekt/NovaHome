@@ -9,7 +9,7 @@ import { french, tr } from './i18n';
 import * as profile from './profile';
 import { fontOf } from './layout';
 import { screenK } from './friendsPage';
-import { cx, cxMix } from './ui/console';
+import { CxDialogBody, cx, cxMix } from './ui/console';
 
 // The charter's tokens
 const SOFT = cxMix(cx.text, 64), WARN = cx.warn;
@@ -47,11 +47,11 @@ function Sheet({ closeModal, now }: { closeModal?: () => void; now: () => profil
   if (!can.change) {
     return <ConfirmModal closeModal={closeModal} className={DIALOG_CLASS} bAlertDialog strTitle={tr('Changer de profil', 'Switch profile')}
       strOKButtonText={tr('Paramètres de Steam', 'Steam settings')} onOK={() => Navigation.Navigate('/settings')}
-      strDescription={<div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: fontOf(16, 1), lineHeight: 1.45 }}><DialogLook />
+      strDescription={<CxDialogBody style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: fontOf(16, 1), lineHeight: 1.45, color: 'inherit' }}><DialogLook />
         <span>{tr('Cette version de Steam ne laisse pas revenir à son écran de connexion d’ici.', 'This version of Steam can’t open its sign-in screen from here.')}</span>
         <span style={{ color: SOFT }}>{tr('Le changement de compte se fait depuis les paramètres de Steam ; Steam redémarre alors sur son écran de connexion, où l’on choisit l’autre compte.',
           'To switch accounts, use Steam’s settings: Steam restarts on its sign-in screen, where you pick the other account.')}</span>
-      </div>} />;
+      </CxDialogBody>} />;
   }
 
   const go = () => {
@@ -61,7 +61,7 @@ function Sheet({ closeModal, now }: { closeModal?: () => void; now: () => profil
   };
   return <ConfirmModal closeModal={closeModal} className={DIALOG_CLASS} strTitle={tr('Changer de profil', 'Switch profile')} bOKDisabled={!!block} bDestructiveWarning
     strOKButtonText={tr('Redémarrer Steam', 'Restart Steam')} strCancelButtonText={tr('Annuler', 'Cancel')} onOK={go}
-    strDescription={<div style={{ display: 'flex', flexDirection: 'column', gap: 16, fontSize: fontOf(16, 1), lineHeight: 1.45 }}><DialogLook />
+    strDescription={<CxDialogBody style={{ display: 'flex', flexDirection: 'column', gap: 16, fontSize: fontOf(16, 1), lineHeight: 1.45, color: 'inherit' }}><DialogLook />
       <span>{tr('Steam va redémarrer sur son écran de connexion, où se choisit le compte. Les jeux en cours seront fermés.',
         'Steam will restart on its sign-in screen, where you choose the account. Running games will be closed.')}</span>
       {people.length > 0 && <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -71,7 +71,7 @@ function Sheet({ closeModal, now }: { closeModal?: () => void; now: () => profil
       {block && <span style={{ display: 'flex', gap: 10, alignItems: 'baseline', color: WARN }}>
         <span style={{ width: 8, height: 8, borderRadius: 2, background: WARN, flex: '0 0 auto', transform: 'translateY(-1px)' }} />{profile.refusal(block, french)}</span>}
       <span style={{ color: SOFT, fontSize: fontOf(16, k) }}>{tr('Aucun mot de passe n’est demandé ni enregistré ici.', 'No password is asked for nor stored here.')}</span>
-    </div>} />;
+    </CxDialogBody>} />;
 }
 
 /** Opens the sheet; `now` says what forbids the switch at this instant (a game, a download, a call). */

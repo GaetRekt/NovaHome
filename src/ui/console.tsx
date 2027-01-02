@@ -52,8 +52,8 @@ import { CX_CUSTOM_DEFAULT, CX_GAME_ACCENT_READY, CX_HUES, CX_INK_IDS, CX_INKS, 
   CX_PLACE_ATTR, CX_PLACE_NAMES, CX_PLACES, CX_TEXT_SIZES, cxCustomAccent, cxGameAccent, cxGameAccentNext, cxHueSnap, cxHueTurn, cxLookClean, cxLookColours, cxLookCss, cxLookDiff, cxLookVars,
   cxPlaceHue, cxPlaceOfRoute,
   type CxInkId, type CxIntensity, type CxLook, type CxPaletteId, type CxPlace, type CxTune } from './palettes';
-import { CX_BUTTON_CLASS, CX_BUTTON_FOCUS_CLASS, CX_CHIP, CX_DUR, CX_FONT, CX_RUBRIC_LEGEND, CX_SHEET, CX_STORE_WORDS, cxSelectStart, cxSheetPress, cxSliderShare, cxSliderStep, CX_RUBRIC_OPEN_CLASS, CX_SPACE, CX_STEAM_SOUNDS, CX_SWITCH_CLASS, CX_SWITCH_ON_CLASS, CX_TABS_CLASS, CX_WORDS_CSS,
-  cxAccentTokens, cxButtonRules, cxDestructivePlan, cxRubricRules, cxRubricStep, cxFocusRules, cxFormats, cxLevelOf, cxLevelSound, cxOnLook, cxPageWidthOf, cxSoftHyphens, cxSoundOf, cxSwitchRules,
+import { CX_BUTTON_CLASS, CX_BUTTON_FOCUS_CLASS, CX_CHIP, CX_DUR, CX_FONT, CX_RUBRIC_LEGEND, CX_SHEET, CX_STORE_WORDS, cxSelectStart, cxSheetPress, cxSliderShare, cxSliderStep, CX_RUBRIC_OPEN_CLASS, CX_SPACE, CX_STEAM_SOUNDS, CX_SWITCH_CLASS, CX_SWITCH_ON_CLASS, CX_TABS_CLASS, CX_TABS_OWN_CLASS, CX_WORDS_CSS,
+  cxAccentTokens, cxOver, cxPaperVars, cxRgb, cxButtonRules, cxDestructivePlan, cxRubricRules, cxRubricStep, cxFocusRules, cxFormats, cxLevelOf, cxLevelSound, cxOnLook, cxPageWidthOf, cxSoftHyphens, cxSoundOf, cxSwitchRules,
   cxTabsRules, type CxButtonKind, type CxDestructive, type CxDestructiveChoice, type CxDurStep, type CxFontRole, type CxLevel, type CxPageNature, type CxSpaceStep, type CxSteamSound } from './charter';
 
 export { CX_CHIP, CX_SHEET, CX_STORE_WORDS, cxSelectStart, cxSheetPress, cxSliderShare, cxSliderStep } from './charter';
@@ -762,8 +762,28 @@ export type CxTab = CxRubric & { content: ReactNode };
 export function CxTabs({ tabs, open, onPick, onBack, tabClass }: { tabs: readonly CxTab[]; open: string; onPick: (id: string) => void;
   onBack: () => void; tabClass?: (id: string) => string }) {
   // Steam's row of tabs in the charter even without a theme (the accent, sentence case at 16 px), inside our box only
-  return <div className={CX_TABS_CLASS} style={{ display: 'contents' }}>
-    <style>{cxTabsCss()}</style>
+  const box = useRef<HTMLDivElement>(null), [own, setOwn] = useState(false);
+  useLayoutEffect(() => {
+    const el = box.current, doc = el?.ownerDocument;
+    // the ground a theme gives Steam's tabbed page, read without ours; again when a theme comes or goes
+    const look = () => {
+      if (!el) return;
+      const was = el.classList.contains(CX_TABS_OWN_CLASS);
+      el.classList.remove(CX_TABS_OWN_CLASS);
+      const ground = cxGroundOf(el.querySelector('[data-cx-tab]')), light = !!ground && !!cxPaperVars(ground, {});
+      if (was) el.classList.add(CX_TABS_OWN_CLASS);
+      setOwn(light);
+    };
+    try { look(); } catch { /* as the theme draws it */ }
+    let soon: ReturnType<typeof setTimeout> | undefined, watch: MutationObserver | undefined;
+    try {
+      watch = new (doc!.defaultView as any).MutationObserver(() => { clearTimeout(soon); soon = setTimeout(look, 150); });
+      watch!.observe(doc!.head, { childList: true });
+    } catch { /* looked at once only */ }
+    return () => { clearTimeout(soon); watch?.disconnect(); };
+  }, []);
+  return <div ref={box} className={own ? `${CX_TABS_CLASS} ${CX_TABS_OWN_CLASS}` : CX_TABS_CLASS} style={{ display: 'contents' }}>
+    <style>{`${cxTabsCss()}.${CX_TABS_OWN_CLASS}>*{background:none !important;}`}</style>
     <Tabs activeTab={open} onShowTab={onPick} autoFocusContents tabs={tabs.map(({ id, label, content }) => ({
       id, title: label, content: <Focusable className={tabClass?.(id)} data-cx-tab={id} onCancelButton={onBack}>{content}</Focusable>,
     }))} />
@@ -837,14 +857,14 @@ function CxConfirm({ plan, look, pick, closeModal }: { plan: ReturnType<typeof c
     onClick={() => pick(choice)} data-cx-confirm={choice} legend={{ ok: words[choice], cancel: plan.keep }} style={{ minWidth: '10em' }}>{words[choice]}</CxButton>;
   return <ModalRoot bDestructiveWarning closeModal={closeModal} onCancel={() => pick('keep')} className={look?.className}>
     <CxStyle />{look?.head}
-    <div style={{ display: 'flex', flexDirection: 'column', gap: cxSpace('l'), color: cx.text, maxWidth: 'min(720px, 80vw)' }}>
+    <CxDialogBody style={{ display: 'flex', flexDirection: 'column', gap: cxSpace('l'), maxWidth: 'min(720px, 80vw)' }}>
       <div style={{ fontSize: cxFont('title'), fontWeight: 700, lineHeight: 1.25 }}>{plan.title}</div>
       {plan.lines.map((line, n) => <div key={n} style={{ fontSize: cxFont(n < plan.lines.length - 1 || plan.lines.length === 1 ? 'body' : 'meta'),
         lineHeight: 1.45, color: n === 0 ? cx.text : cx.dim, maxWidth: cx.measure }}>{line}</div>)}
       <Focusable flow-children="row" style={{ display: 'flex', flexWrap: 'wrap', gap: cxSpace('m'), justifyContent: 'flex-end', marginTop: cxSpace('s') }}>
         {plan.buttons.map(button)}
       </Focusable>
-    </div>
+    </CxDialogBody>
   </ModalRoot>;
 }
 
@@ -1083,6 +1103,57 @@ export function cxQamCss(titleClass = '', fieldClass = '', descriptionClass = ''
   return rules.join('\n');
 }
 const dflClass = (table: any, key: string): string => { try { const c = table?.[key]; return typeof c === 'string' ? c : ''; } catch { return ''; } };
+/** The colours that carry words or a mark: darkened on a light ground (charter.ts cxPaperVars). */
+const PAPER_COLOURS = { '--cx-accent': BASE.accent, '--cx-place': BASE.place, '--cx-ok': BASE.ok, '--cx-warn': BASE.warn, '--cx-error': BASE.error } as const;
+/** The ground a theme puts under a box of ours drawn in Steam's own dialogs and menus: the first opaque colour from its parent up,
+ * with what lies over it; null when none is found (a picture, nothing). */
+export function cxGroundOf(el: Element | null | undefined): [number, number, number] | null {
+  const layers: number[][] = [];
+  try {
+    const view = el?.ownerDocument?.defaultView;
+    for (let p = el?.parentElement; p && view; p = p.parentElement) {
+      const c = cxRgb(view.getComputedStyle(p).backgroundColor);
+      if (!c || c[3] <= 0) continue;
+      layers.unshift(c);
+      if (c[3] >= 0.99) return cxOver(layers);
+    }
+  } catch { /* not measured: our colours as they are */ }
+  return null;
+}
+/** The tokens of a box of ours on the theme's own ground, for its inline style: nothing on a dark one. Looked at before the box is
+ * painted, and again when a style comes to the window or leaves it (a theme turned on or off while it is open). `own`: the
+ * tokens the box already carries inline. */
+export function useCxGround(ref: RefObject<HTMLElement>, own?: CSSProperties): CSSProperties | undefined {
+  const [vars, setVars] = useState<Record<string, string> | null>(null);
+  const mine = useRef(own);
+  mine.current = own;
+  useLayoutEffect(() => {
+    const el = ref.current, doc = el?.ownerDocument, view = doc?.defaultView as (Window & typeof globalThis) | null | undefined;
+    const look = () => {
+      const ground = cxGroundOf(el);
+      let next: Record<string, string> | null = null;
+      try {
+        const up = ground && el?.parentElement ? view?.getComputedStyle(el.parentElement) : null;
+        if (ground && up) next = cxPaperVars(ground, Object.fromEntries(Object.entries(PAPER_COLOURS).map(([k, base]) => [k, String((mine.current as any)?.[k] || up.getPropertyValue(k).trim() || base)])));
+      } catch { next = null; }
+      setVars((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+    };
+    look();
+    let soon: ReturnType<typeof setTimeout> | undefined, watch: MutationObserver | undefined;
+    try {
+      watch = new view!.MutationObserver(() => { clearTimeout(soon); soon = setTimeout(look, 150); });
+      watch.observe(doc!.head, { childList: true });
+    } catch { /* looked at once only */ }
+    return () => { clearTimeout(soon); watch?.disconnect(); };
+  }, []);
+  return (vars || undefined) as CSSProperties | undefined;
+}
+/** The body of a dialog of ours: words in the console's colours on the ground the player's theme gives Steam's dialogs. */
+export function CxDialogBody({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLDivElement>(null), ground = useCxGround(ref, style);
+  return <div ref={ref} className={className} data-cx-dialog={ground ? 'light' : ''} style={{ color: cx.text, ...style, ...ground }}>{children}</div>;
+}
+
 /** A plugin's Quick Access panel (its `content`, or a quick tab's body: ui/quickTab.tsx) in the console's look: Steam's classes of a
  * section's title and of a row read from DFL's tables at once, then through steamInternals in the menu's own document before
  * the menu is painted (both clients); the rules live in the box and go away with it. */
@@ -1095,7 +1166,8 @@ export function CxQamPanel({ children, className, style }: { children: ReactNode
     const title = steamClass('quickaccesscontrols_PanelSectionTitle', doc) || classes.title;
     if (title !== classes.title) setClasses((c) => ({ ...c, title }));
   }, []);
-  return <div ref={ref} className={className ? `${CX_QAM_CLASS} ${className}` : CX_QAM_CLASS} style={style}><style>{cxQamCss(classes.title, classes.field, classes.description)}</style>{children}</div>;
+  const ground = useCxGround(ref, style);
+  return <div ref={ref} className={className ? `${CX_QAM_CLASS} ${className}` : CX_QAM_CLASS} style={ground ? { ...style, ...ground } : style}><style>{cxQamCss(classes.title, classes.field, classes.description)}</style>{children}</div>;
 }
 
 // ---- the focus of a Quick Access panel -----------------------------------------------------------------------------------

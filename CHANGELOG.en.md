@@ -4,6 +4,14 @@
 
 Published versions and their archives are on the repository’s **Releases** page. Older versions are grouped by series.
 
+## 0.56.3
+
+- **SteamGridDB**: the console’s home screen also shows when SteamGridDB changes the covers of Steam’s home (square covers, or the first picture in the same format). Before, an error page could take its place. Those settings count again as soon as the console’s home screen is turned off.
+- **Light themes**: with a CSS Loader theme that has a light background, the power sheet, the news, the profile switch and the confirmation questions stay readable. Their colors darken to suit the theme’s background; on a dark one, nothing changes.
+- **A game’s details**: the picture is there as soon as they open, even when the console is busy. It could be missing for a moment.
+- **Quick Access menu**: the focused row stays readable with a theme that changes the menu’s colors.
+- **Deals**: with larger text, the end date is shortened (“until Jan 12”) instead of being cut.
+
 ## 0.56.2
 
 - **Play together**: in French, its name is now “Jeu à plusieurs” instead of “Jeu à deux”, because SplitDeck brings together two to four players on a split screen. Before turning off or pausing, the Power sheet warns for every player.

@@ -244,7 +244,7 @@ Les couleurs sont des options. Par défaut, la palette **Escales** donne une tei
 
 ## Avec ou sans les autres plugins
 
-NovaHome fonctionne seul, sans thème ni autre plugin : ses couleurs viennent de la palette choisie dans Apparence (Escales si rien n’est choisi), posée sur ses propres pages, le même rendu avec ou sans thème. Il ne prend que la route d’accueil de Steam, la rend dès qu’il est désactivé, retiré ou en erreur, et ses styles ne visent que ses propres éléments.
+NovaHome fonctionne seul, sans thème ni autre plugin : ses couleurs viennent de la palette choisie dans Apparence (Escales si rien n’est choisi), posée sur ses propres pages, le même rendu avec ou sans thème. Il ne prend que la route d’accueil de Steam, la rend dès qu’il est désactivé, retiré ou en erreur, et ses styles ne visent que ses propres éléments. Essayé avec CSS Loader sous Obsidian, Material You (clair), Fonts (OpenDyslexic) et CapyMenu (menu rapide).
 
 <p align="center">
   <img src="media/home-plain.jpg" width="760" alt="L’accueil sans le thème BC250 Nova : le même dessin, la légende du bas est celle de Steam">

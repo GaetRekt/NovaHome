@@ -19,7 +19,7 @@
 
 /** The version of the shared kit (console.tsx, charter.ts, palettes.ts, updates.tsx) and of the charter it follows (CHARTE.md):
  * the plugins that carry the same version carry the same files, byte for byte. */
-export const CX_KIT = '4.3.3';
+export const CX_KIT = '4.3.4';
 
 // ---- tokens ---------------------------------------------------------------------------------------------------------
 
@@ -120,12 +120,59 @@ export function cxAccentTokens(place: CxPlaceName = 'home'): CxAccentTokens {
   };
 }
 
+/** A colour as the browser gives it back (« rgb(…) », « rgba(…) », « color(srgb …) », « #rrggbb »): red, green, blue (0 to 255) and
+ * its opacity; null for anything else. */
+export function cxRgb(css: unknown): [number, number, number, number] | null {
+  const s = String(css ?? '').trim();
+  const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(s);
+  if (hex) return [parseInt(hex[1], 16), parseInt(hex[2], 16), parseInt(hex[3], 16), 1];
+  const m = /^(rgba?|color)\((?:srgb )?([^)]+)\)$/.exec(s);
+  const n = m ? m[2].split(/[\s,/]+/).filter(Boolean).map((x) => (x.endsWith('%') ? parseFloat(x) / 100 : parseFloat(x))) : [];
+  if (!m || n.length < 3 || n.some((x) => !Number.isFinite(x))) return null;
+  const k = m[1] === 'color' ? 255 : 1;
+  return [n[0] * k, n[1] * k, n[2] * k, n[3] ?? 1];
+}
+type Rgb = readonly [number, number, number, ...number[]];
+/** The contrast of two opaque colours, as WCAG counts it (1 to 21). */
+export function cxContrast(a: Rgb, b: Rgb): number {
+  const l = (c: Rgb) => { const [r, g, v] = [c[0], c[1], c[2]].map((x) => { const y = x / 255; return y <= 0.03928 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * v; };
+  const x = l(a), y = l(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+/** Colours laid over one another, the lowest first: what is seen (over black when the lowest lets light through). */
+export function cxOver(layers: readonly (readonly number[])[]): [number, number, number] {
+  let b: [number, number, number] = [0, 0, 0];
+  for (const c of layers) { const a = c[3] ?? 1; b = [0, 1, 2].map((i) => c[i] * a + b[i] * (1 - a)) as typeof b; }
+  return b;
+}
+/** The console's ink, for words on a light ground. */
+export const CX_PAPER_TEXT: Rgb = [27, 25, 23];
+const PALE: Rgb = [238, 235, 228];
+/** What we draw inside Steam's own boxes (a dialog, the Quick Access menu) lies on the ground of the player's theme. Dark, as
+ * Steam's: null, our colours as they are. Light (« Material You » by day): the same tokens for that ground — the words in the
+ * ink, each colour of `colours` (`--cx-accent`, `--cx-ok`…) darkened until it reads at 4.5:1, the ring drawn in the ink. */
+export function cxPaperVars(ground: Rgb, colours: Record<string, string>): Record<string, string> | null {
+  if (cxContrast(CX_PAPER_TEXT, ground) <= cxContrast(PALE, ground)) return null;
+  const css = (c: Rgb) => `rgb(${[c[0], c[1], c[2]].map(Math.round).join(', ')})`, on = css(ground);
+  const wash = (percent: number) => css([0, 1, 2].map((i) => CX_PAPER_TEXT[i] * percent + ground[i] * (1 - percent)) as unknown as Rgb);
+  const read = (c: Rgb, least: number) => {
+    for (let k = 0; k < 20; k++) { const m = [0, 1, 2].map((i) => c[i] + (CX_PAPER_TEXT[i] - c[i]) * (k / 20)) as unknown as Rgb; if (cxContrast(m, ground) >= least) return css(m); }
+    return css(CX_PAPER_TEXT);
+  };
+  const v: Record<string, string> = { '--cx-text': css(CX_PAPER_TEXT), '--cx-dim': read([128, 122, 112], 4.5), '--cx-ink': on, '--cx-raised': on, '--cx-surface': wash(0.06), '--cx-line': wash(0.18), '--cx-on-accent': on };
+  for (const [name, value] of Object.entries(colours)) { const c = cxRgb(value); if (c) v[name] = read(c, 4.5); }
+  const accent = v['--cx-accent'] || css(CX_PAPER_TEXT);
+  return { ...v, '--cx-surface-focus': wash(0.12), '--cx-ring': `0 0 0 3px ${on}, 0 0 0 5px ${accent}`, '--cx-ring-art': `0 0 0 3px ${on}, 0 0 0 5px ${v['--cx-text']}` };
+}
+
 /** Our own class on the box of Steam's row of tabs (CxTabs): the rules below reach Steam's tabs inside it only. */
 export const CX_TABS_CLASS = 'cx-tabs';
+/** Our box of tabs over a theme that gives Steam's tabbed page a light ground: the page's own ground shows instead. */
+export const CX_TABS_OWN_CLASS = 'cx-tabs-own';
 /** Steam's row of tabs inside our box, in the charter without a theme: sentence case at `size` (Steam writes 12 px spaced
  * capitals), the open tab in the accent's words and underlined, the focused tab filled with the accent. `tab`, `selected`:
  * Steam's class names of its tabbed page, found at run time; '' (nothing) when they are not plain class names. */
-export function cxTabsRules(tab: string, selected: string, t: { accent: string; onAccent: string }, size: string): string {
+export function cxTabsRules(tab: string, selected: string, t: { accent: string; onAccent: string; text?: string }, size: string): string {
   const plain = (c: string) => /^[A-Za-z_][\w-]*$/.test(c);
   if (!plain(tab) || !plain(selected)) return '';
   const at = `.${CX_TABS_CLASS} .${tab}`;
@@ -134,6 +181,7 @@ ${at}.${selected}:not(.gpfocus){color:${t.accent};box-shadow:inset 0 -3px 0 ${t.
 ${at}.${selected}:not(.gpfocus) *{color:${t.accent};}
 ${at}.gpfocus{background:${t.accent};color:${t.onAccent};}
 ${at}.gpfocus *{color:${t.onAccent};}
+.${CX_TABS_OWN_CLASS} .${tab}:not(.${selected}):not(.gpfocus),.${CX_TABS_OWN_CLASS} .${tab}:not(.${selected}):not(.gpfocus) *{color:${t.text || 'inherit'} !important;}
 `;
 }
 

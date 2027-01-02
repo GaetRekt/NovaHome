@@ -5,7 +5,7 @@
 // the reader asks the backend for the text of one item, from what it keeps (no new request to the network).
 // Pictures: none in the reader (the backend keeps none); a game's cover in « On this day », from Steam's own library.
 import { fontOf } from './layout';
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Focusable, ModalRoot, Navigation, showModal } from '@decky/ui';
 import { ago, french, tr } from './i18n';
 import * as news from './news';
@@ -14,7 +14,7 @@ import * as onThisDay from './onThisDay';
 import * as steam from './steam';
 import { App } from './steam';
 import { onGameActivity } from './game';
-import { CX_CSS, cx, cxMix } from './ui/console';
+import { CX_CSS, CxDialogBody, cx, cxMix, useCxGround } from './ui/console';
 import { usePlaceLook } from './consoleLook';
 import { PLACE } from './accent';
 
@@ -83,7 +83,7 @@ function Frame({ closeModal, less, children }: { closeModal?: () => void; less: 
   return (
     <ModalRoot closeModal={closeModal} onCancel={closeModal} bAllowFullSize>
       <style>{CSS}</style>
-      <div className={less ? 'nhp-calm' : ''} style={{ width: 'min(920px, 84vw)', maxWidth: '100%', ...accent }}>{children}</div>
+      <CxDialogBody className={less ? 'nhp-calm' : ''} style={{ width: 'min(920px, 84vw)', maxWidth: '100%', ...accent }}>{children}</CxDialogBody>
     </ModalRoot>
   );
 }
@@ -123,7 +123,7 @@ function NewsPanel({ closeModal, less }: { closeModal?: () => void; less: boolea
 function Reader({ closeModal, item, less, closeAll }: { closeModal?: () => void; item: news.Item; less: boolean; closeAll?: () => void }) {
   const [full, setFull] = useState<news.Full | null | undefined>(undefined);
   useCloseOnGame(closeModal);
-  const accent = usePlaceLook(PLACE.home);
+  const accent = usePlaceLook(PLACE.home), page = useRef<HTMLDivElement>(null), ground = useCxGround(page, accent);
   useEffect(() => {
     let alive = true;
     feed.markRead([item.id]);
@@ -135,9 +135,9 @@ function Reader({ closeModal, item, less, closeAll }: { closeModal?: () => void;
   return (
     <ModalRoot closeModal={closeModal} onCancel={closeModal} bAllowFullSize>
       <style>{CSS}</style>
-      <Focusable flow-children="column" className={'nhp-scroll' + (less ? ' nhp-calm' : '')} onSecondaryButton={origin}
+      <Focusable ref={page} flow-children="column" className={'nhp-scroll' + (less ? ' nhp-calm' : '')} onSecondaryButton={origin}
         onSecondaryActionDescription={origin ? tr('Page d’origine', 'Original page') : undefined}
-        style={{ width: 'min(1040px, 88vw)', maxWidth: '100%', height: '80vh', overflowY: 'auto', boxSizing: 'border-box', padding: '8px 8px 48px', ...accent }}>
+        style={{ width: 'min(1040px, 88vw)', maxWidth: '100%', height: '80vh', overflowY: 'auto', boxSizing: 'border-box', padding: '8px 8px 48px', ...accent, ...ground }}>
         <Focusable className="nhp-row nhp-text cx-item" focusClassName="cx-focus-flat" noFocusRing autoFocus onFocus={scrollIn} onOKActionDescription=""
           style={{ padding: '16px 24px 20px', borderRadius: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: SOFT, fontSize: fontOf(16, 1) }}>
